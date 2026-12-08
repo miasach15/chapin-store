@@ -15,7 +15,10 @@ These rules are enforced by the database (Supabase row level security), not just
 
 ### 1. Supabase
 1. Create a project at supabase.com (free plan is fine).
-2. Open `supabase/schema.sql`, change the emails at the bottom to yours (owner) and your managers', then paste the whole file into **SQL Editor > New query > Run**.
+2. Paste the whole of `supabase/schema.sql` into **SQL Editor > New query > Run**. Then run one more query to make yourself the owner:
+   ```sql
+   insert into public.staff (email, role) values ('your@email.com', 'owner');
+   ```
 3. In **Authentication > Sign In / Providers**, turn on **Allow anonymous sign-ins** (this is what lets shoppers order without signing in).
 4. In **Project Settings > API**, copy the **Project URL** and the **anon public** key into `config.js`. Never use the `service_role` key.
 5. In **Authentication > URL Configuration**, set **Site URL** to your live address (for example `https://chapinstore.club`) and add it under **Redirect URLs**.

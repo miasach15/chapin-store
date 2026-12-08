@@ -180,12 +180,7 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
--- 6) YOUR STAFF LIST. Replace these with real emails (lowercase), then run the file.
--- One 'owner' (you) and as many 'manager' rows as you like. Only these emails can sign in.
-insert into public.staff (email, role) values
-  ('you@chapin.edu', 'owner')
-  -- , ('manager1@chapin.edu', 'manager')
-  -- , ('manager2@chapin.edu', 'manager')
-  -- , ('manager3@chapin.edu', 'manager')
-  -- , ('manager4@chapin.edu', 'manager')
-on conflict (email) do update set role = excluded.role;
+-- 6) STAFF LIST. Not stored in this file, so no emails live in the code.
+-- After running this file, add yourself as owner with a separate query:
+--   insert into public.staff (email, role) values ('your@email.com', 'owner') on conflict (email) do update set role = excluded.role;
+-- Add a manager later the same way with role 'manager'. Only emails on this list can sign in.
