@@ -8,7 +8,7 @@ const LIGHTBLUE = { name: "Light Blue", body: "#D6E8F7", trim: "#B5D4EE", ink: "
 const GOLD = { name: "Yellow", body: "#FFD43B", trim: "#EDBD1F", ink: "#487169" };
 const OAT = { name: "Cream", body: "#FAF8F1", trim: "#E6E1D2", ink: "#487169" };
 
-const PHOTO = { navy: "img/case-navy.webp", blue: "img/case-seersucker.webp", green: "img/case-green.webp" };
+const PHOTO = { navy: "img/case-navy.webp", blue: "img/case-light-blue.webp", green: "img/case-green.webp" };
 const PRODUCTS = [
   { id: "varsity", name: "Varsity Crewneck", type: "crew", cat: "crewnecks", price: 45, tile: "yellow", art: "big", text: "CHAPIN",
     variants: [FOREST, OAT, LIGHTBLUE], details: "Midweight fleece crewneck with CHAPIN in collegiate letters across the chest. Ribbed collar, cuffs and hem. Unisex fit; size up for a roomier look." },
@@ -28,8 +28,8 @@ const PRODUCTS = [
     variants: [OAT, FOREST, LIGHTBLUE], details: "Crewneck with GATORS in collegiate letters across the chest. Unisex fit." },
   { id: "case-navy", name: "Navy Quilted Pencil Case", cat: "accessories", price: 24, tile: "yellow", photo: PHOTO.navy, sizes: ["One size"],
     variants: [{ name: "Navy", body: "#1F2A44" }], details: "Quilted navy cotton pencil case with a navy gingham lining, a matching zipper and a cream script C embroidered on the front." },
-  { id: "case-seersucker", name: "Seersucker Pencil Case", cat: "accessories", price: 24, tile: "navy", photo: PHOTO.blue, sizes: ["One size"],
-    variants: [{ name: "Light Blue Seersucker", body: "#BFD7F2" }], details: "Quilted light blue seersucker pencil case with a yellow gingham lining, a white zipper and a yellow script C embroidered on the front." },
+  { id: "case-seersucker", name: "Light Blue Quilted Pencil Case", cat: "accessories", price: 24, tile: "navy", photo: PHOTO.blue, sizes: ["One size"],
+    variants: [{ name: "Light Blue", body: "#BFD7F2" }], details: "Quilted light blue striped pencil case with a yellow gingham lining, a white zipper and a yellow script C embroidered on the front." },
   { id: "case-green", name: "Green Quilted Pencil Case", cat: "accessories", price: 24, tile: "green", photo: PHOTO.green, sizes: ["One size"],
     variants: [{ name: "Green", body: "#1F5A3A" }], details: "Quilted green cotton pencil case with a green gingham lining, a matching zipper and a cream script C embroidered on the front." },
 ];
