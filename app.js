@@ -10,22 +10,6 @@ const OAT = { name: "Cream", body: "#FAF8F1", trim: "#E6E1D2", ink: "#40756C" };
 
 const PHOTO = { navy: "img/case-navy.webp", blue: "img/case-light-blue.webp", green: "img/case-green.webp" };
 const PRODUCTS = [
-  { id: "varsity", name: "Varsity Crewneck", type: "crew", cat: "crewnecks", price: 45, tile: "yellow", art: "big", text: "CHAPIN",
-    variants: [FOREST, OAT, LIGHTBLUE], details: "Midweight fleece crewneck with CHAPIN in collegiate letters across the chest. Ribbed collar, cuffs and hem. Unisex fit; size up for a roomier look." },
-  { id: "hoodie", name: "Classic Hoodie", type: "hood", cat: "hoodies", price: 55, tile: "green", art: "big", text: "CHAPIN",
-    variants: [FOREST, GOLD, LIGHTBLUE, OAT], details: "Heavyweight pullover hoodie with lined hood, drawcords and a front pocket. Unisex fit." },
-  { id: "stripe", name: "Stripe Crew", type: "crew", cat: "crewnecks", price: 50, tile: "navy", art: "script", text: "Chapin", stripe: true,
-    variants: [{ ...OAT, name: "Cream / Green", stripe: "#40756C", ink: "#FAF8F1" }, { ...OAT, name: "Cream / Blue", stripe: "#D6E8F7", ink: "#40756C" }], details: "Color-blocked crewneck with a wide chest stripe and an embroidered script wordmark. Unisex fit." },
-  { id: "quarter", name: "Quarter-Zip", type: "zip", cat: "quarter-zips", price: 60, tile: "yellow", art: "chest", text: "CHAPIN",
-    variants: [FOREST, OAT], details: "Brushed fleece quarter-zip with a stand collar and a small embroidered chest logo. Unisex fit." },
-  { id: "class", name: "Class Crewneck", type: "crew", cat: "crewnecks", price: 45, tile: "navy", art: "stack", text: "CLASS OF|2027",
-    variants: [GOLD, LIGHTBLUE, OAT], details: "Crewneck for the graduating class with a stacked chest print. Unisex fit." },
-  { id: "athletics", name: "Athletics Hoodie", type: "hood", cat: "hoodies", price: 55, tile: "yellow", art: "letter", text: "C",
-    variants: [FOREST, LIGHTBLUE], details: "Team hoodie with a varsity letter C on the chest. Lined hood and front pocket. Unisex fit." },
-  { id: "crest", name: "Embroidered Crewneck", type: "crew", cat: "crewnecks", price: 50, tile: "green", art: "chest", text: "CHAPIN",
-    variants: [OAT, GOLD, LIGHTBLUE, FOREST], details: "Garment-dyed crewneck with a small CHAPIN wordmark embroidered on the left chest. Relaxed fit." },
-  { id: "gators", name: "Gators Crewneck", type: "crew", cat: "crewnecks", price: 45, tile: "navy", art: "big", text: "GATORS",
-    variants: [OAT, FOREST, LIGHTBLUE], details: "Crewneck with GATORS in collegiate letters across the chest. Unisex fit." },
   { id: "case-navy", name: "Navy Quilted Pencil Case", cat: "accessories", price: 24, tile: "yellow", photo: PHOTO.navy, sizes: ["One size"],
     variants: [{ name: "Navy", body: "#1F2A44" }], details: "Quilted navy cotton pencil case with a navy gingham lining, a matching zipper and a cream script C embroidered on the front." },
   { id: "case-seersucker", name: "Light Blue Quilted Pencil Case", cat: "accessories", price: 24, tile: "navy", photo: PHOTO.blue, sizes: ["One size"],
@@ -187,8 +171,10 @@ const CATS = [["all", "All"], ["crewnecks", "Crewnecks"], ["hoodies", "Hoodies"]
 const filtersEl = document.getElementById("filters");
 const shopList = () => PRODUCTS.concat(drops.map(dropProduct).filter(dropIsLive));
 function renderFilters() {
-  const cats = shopList().some(p => p.drop) ? [["drops", "Limited drops"], ...CATS] : CATS;
-  if (filter === "drops" && cats === CATS) filter = "all";
+  const list = shopList(), base = CATS.filter(([k]) => k === "all" || list.some(p => p.cat === k));
+  const cats = list.some(p => p.drop) ? [["drops", "Limited drops"], ...base] : base;
+  if (!cats.some(([k]) => k === filter)) filter = "all";
+  filtersEl.hidden = cats.length < 3;
   filtersEl.innerHTML = cats.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${filter === k}">${l}</button>`).join("");
 }
 filtersEl.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.k; renderFilters(); renderGrid(); });
@@ -289,7 +275,7 @@ function renderCart() {
   const n = lines.reduce((a, l) => a + l.qty, 0);
   document.getElementById("navCount").textContent = n; document.getElementById("navCart").classList.toggle("has", n > 0);
   if (!lines.length) {
-    el.innerHTML = `<div class="empty"><b>Nothing here yet</b>Open a sweatshirt above, pick a color and size, and add it to your preorder.</div>`;
+    el.innerHTML = `<div class="empty"><b>Nothing here yet</b>Open an item above, pick your options, and add it to your preorder.</div>`;
   } else {
     el.innerHTML = `<div class="cart-list">${cart.map((l, i) => {
       const p = byId[l.pid]; if (!p) return "";
@@ -332,7 +318,7 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
   const name = document.getElementById("buyerName").value.trim(), lines = cartLines();
   if (settings.open === false) return setStatus("orderStatus", "Preorders are closed right now.");
   if (locked()) return setStatus("orderStatus", "Your order is already with the printer, so it can't be changed here.");
-  if (!lines.length) return setStatus("orderStatus", "Add at least one sweatshirt before saving.");
+  if (!lines.length) return setStatus("orderStatus", "Add at least one item before saving.");
   const was = savedOrder ? savedOrder.items || [] : [];
   const bad = lines.find(l => !orderable(byId[l.pid]) && !was.some(s => s.pid === l.pid && s.color === l.color && s.size === l.size && s.qty >= l.qty));
   if (bad) return setStatus("orderStatus", `${byId[bad.pid].name} is no longer available. Remove it to save.`);
