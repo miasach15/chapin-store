@@ -2,11 +2,11 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 const TILE = { green: "var(--sage)", yellow: "var(--butter)", navy: "var(--sky)", paper: "var(--paper-2)" };
-const BORDER = { green: "#487169", yellow: "#FFD43B", navy: "#B5D4EE", paper: "var(--line)" };
-const FOREST = { name: "Sage Green", body: "#487169", trim: "#3A5E57", ink: "#FAF8F1" };
-const LIGHTBLUE = { name: "Light Blue", body: "#D6E8F7", trim: "#B5D4EE", ink: "#487169" };
-const GOLD = { name: "Yellow", body: "#FFD43B", trim: "#EDBD1F", ink: "#487169" };
-const OAT = { name: "Cream", body: "#FAF8F1", trim: "#E6E1D2", ink: "#487169" };
+const BORDER = { green: "#40756C", yellow: "#FFD43B", navy: "#B5D4EE", paper: "var(--line)" };
+const FOREST = { name: "Sage Green", body: "#40756C", trim: "#335F57", ink: "#FAF8F1" };
+const LIGHTBLUE = { name: "Light Blue", body: "#D6E8F7", trim: "#B5D4EE", ink: "#40756C" };
+const GOLD = { name: "Yellow", body: "#FFD43B", trim: "#EDBD1F", ink: "#40756C" };
+const OAT = { name: "Cream", body: "#FAF8F1", trim: "#E6E1D2", ink: "#40756C" };
 
 const PHOTO = { navy: "img/case-navy.webp", blue: "img/case-light-blue.webp", green: "img/case-green.webp" };
 const PRODUCTS = [
@@ -15,7 +15,7 @@ const PRODUCTS = [
   { id: "hoodie", name: "Classic Hoodie", type: "hood", cat: "hoodies", price: 55, tile: "green", art: "big", text: "CHAPIN",
     variants: [FOREST, GOLD, LIGHTBLUE, OAT], details: "Heavyweight pullover hoodie with lined hood, drawcords and a front pocket. Unisex fit." },
   { id: "stripe", name: "Stripe Crew", type: "crew", cat: "crewnecks", price: 50, tile: "navy", art: "script", text: "Chapin", stripe: true,
-    variants: [{ ...OAT, name: "Cream / Green", stripe: "#487169", ink: "#FAF8F1" }, { ...OAT, name: "Cream / Blue", stripe: "#D6E8F7", ink: "#487169" }], details: "Color-blocked crewneck with a wide chest stripe and an embroidered script wordmark. Unisex fit." },
+    variants: [{ ...OAT, name: "Cream / Green", stripe: "#40756C", ink: "#FAF8F1" }, { ...OAT, name: "Cream / Blue", stripe: "#D6E8F7", ink: "#40756C" }], details: "Color-blocked crewneck with a wide chest stripe and an embroidered script wordmark. Unisex fit." },
   { id: "quarter", name: "Quarter-Zip", type: "zip", cat: "quarter-zips", price: 60, tile: "yellow", art: "chest", text: "CHAPIN",
     variants: [FOREST, OAT], details: "Brushed fleece quarter-zip with a stand collar and a small embroidered chest logo. Unisex fit." },
   { id: "class", name: "Class Crewneck", type: "crew", cat: "crewnecks", price: 45, tile: "navy", art: "stack", text: "CLASS OF|2027",
