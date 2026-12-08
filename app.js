@@ -1,4 +1,4 @@
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.99.3/+esm';
 
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 const TILE = { green: "var(--sage)", yellow: "var(--butter)", navy: "var(--sky)", paper: "var(--paper-2)" };
