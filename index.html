@@ -324,7 +324,6 @@ dialog.auth .ghost-btn { background: transparent; color: var(--ink); cursor: poi
 <header class="top">
   <div class="wrap">
     <div class="left-slot">
-      <button class="pill" type="button" id="navAuth">Sign in</button>
       <a class="pill" href="#orders" id="navOrders" hidden>Manager</a>
     </div>
     <nav class="center-pill" aria-label="Main">
@@ -362,7 +361,6 @@ dialog.auth .ghost-btn { background: transparent; color: var(--ink); cursor: poi
       <div class="b-green">
         <h2>Your <em>preorder</em></h2>
         <p class="closed-note" id="closedNote" role="status" hidden></p>
-        <p class="closed-note" id="orderSignin" hidden>Sign in with your Chapin email to save a preorder. <button class="linkish" type="button" data-signin style="color:inherit;font-size:inherit">Sign in</button></p>
         <p class="intro">Nothing is charged here. Saving your preorder tells the store how many of each size to make. You can change or cancel it until orders close.</p>
         <form class="stack" id="orderForm" novalidate>
           <div class="form-row">
@@ -404,7 +402,6 @@ dialog.auth .ghost-btn { background: transparent; color: var(--ink); cursor: poi
     <div class="block">
       <div class="b-yellow">
         <h2>What should we <em>make next?</em></h2>
-        <p class="closed-note" id="suggSignin" hidden>Sign in with your Chapin email to post and vote. <button class="linkish" type="button" data-signin style="color:inherit;font-size:inherit">Sign in</button></p>
         <form class="stack" id="suggForm" novalidate>
           <label class="field" for="suggText">Your idea
             <textarea id="suggText" name="suggText" maxlength="200" required placeholder="Be specific, e.g. a green water bottle with the Chapin wheel"></textarea>
@@ -541,7 +538,7 @@ dialog.auth .ghost-btn { background: transparent; color: var(--ink); cursor: poi
 
 <footer>
   <div class="wrap">
-    <span>Chapin Store. Preorders only, pay at pickup. <span id="whoami"></span></span>
+    <span>Chapin Store. Preorders only, pay at pickup. <span id="whoami"></span> <button class="linkish" type="button" id="staffAuth" style="color:inherit">Staff sign-in</button></span>
     <span>Fortiter et Recte · Go Gators</span>
   </div>
 </footer>
@@ -572,12 +569,12 @@ dialog.auth .ghost-btn { background: transparent; color: var(--ink); cursor: poi
 
 <dialog class="auth" id="authDlg" aria-labelledby="authTitle">
   <button class="x" type="button" id="authClose" aria-label="Close">×</button>
-  <h2 id="authTitle">Sign <em>in</em></h2>
-  <p class="hint">The Chapin Store is for the Chapin community. Use your @chapin.edu account.</p>
+  <h2 id="authTitle">Staff <em>sign-in</em></h2>
+  <p class="hint">Only for store managers. Shoppers don't need to sign in.</p>
   <button class="primary" type="button" id="googleBtn">Continue with Google</button>
   <p class="or" id="authOr">or get a sign-in link by email</p>
   <form class="stack" id="emailForm" novalidate>
-    <label class="field" for="authEmail">Chapin email<input id="authEmail" type="email" autocomplete="email" placeholder="you@chapin.edu"></label>
+    <label class="field" for="authEmail">Email<input id="authEmail" type="email" autocomplete="email" placeholder="your email"></label>
     <button class="ghost-btn" type="submit">Email me a link</button>
   </form>
   <p class="status" id="authStatus" role="status"></p>

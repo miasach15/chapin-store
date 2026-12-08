@@ -4,8 +4,8 @@ Preorders, limited drops, idea voting, and a manager dashboard for the Chapin Sc
 A plain HTML/JS site (no build step) hosted on Vercel, with Supabase for sign-in and data.
 
 ## Who can do what
-- **Anyone:** browse the shop.
-- **Signed in with an @chapin.edu email:** save a preorder, see their pickup code and order status, post and vote on ideas.
+- **Shoppers (no sign-in):** browse, save a preorder, see their pickup code and order status, post and vote on ideas.
+  Behind the scenes each browser gets an invisible anonymous Supabase session, so a shopper's order stays tied to that browser.
 - **Managers** (listed in the `staff` table): see every order, mark payments and pickups, run inventory.
 - **Owner:** everything managers can do, plus store settings and launching drops.
 
@@ -16,10 +16,11 @@ These rules are enforced by the database (Supabase row level security), not just
 ### 1. Supabase
 1. Create a project at supabase.com (free plan is fine).
 2. Open `supabase/schema.sql`, change the emails at the bottom to yours (owner) and your managers', then paste the whole file into **SQL Editor > New query > Run**.
-3. In **Project Settings > API**, copy the **Project URL** and the **anon public** key into `config.js`. Never use the `service_role` key.
-4. In **Authentication > URL Configuration**, set **Site URL** to your live address (for example `https://chapinstore.club`) and add it under **Redirect URLs**.
-5. Sign-in options (pick at least one):
-   - **Email link:** on by default, but Supabase's built-in email only sends a few messages per hour. For real use, add your own email sender under **Authentication > Emails > SMTP** (for example Resend, free tier).
+3. In **Authentication > Sign In / Providers**, turn on **Allow anonymous sign-ins** (this is what lets shoppers order without signing in).
+4. In **Project Settings > API**, copy the **Project URL** and the **anon public** key into `config.js`. Never use the `service_role` key.
+5. In **Authentication > URL Configuration**, set **Site URL** to your live address (for example `https://chapinstore.club`) and add it under **Redirect URLs**.
+6. Staff sign-in options (pick at least one). Only emails in the `staff` table can sign in:
+   - **Email link:** on by default, but fine for a few staff, since Supabase's built-in email sends a few messages per hour.
    - **Google:** turn on the Google provider in **Authentication > Providers** (needs a Google Cloud OAuth client). Then keep `googleSignIn: true` in `config.js`; otherwise set it to `false`.
 
 ### 2. Vercel
@@ -32,3 +33,7 @@ Run in the Supabase SQL editor:
 insert into public.staff (email, role) values ('name@chapin.edu', 'manager');
 delete from public.staff where email = 'name@chapin.edu';
 ```
+
+## Good to know
+- Shoppers can change or cancel their order only from the same browser they ordered on. Staff can see and manage every order.
+- Because shoppers don't sign in, anyone with the link can place an order. Staff can delete fake ones in Supabase (Table Editor > preorders).

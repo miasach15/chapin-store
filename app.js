@@ -106,7 +106,7 @@ let cart = [];
 try { cart = JSON.parse(localStorage.getItem(LS) || "[]").filter(l => l && l.pid && l.size); } catch (e) { cart = []; }
 const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(cart)); } catch (e) {} };
 const cartLines = () => cart.filter(l => byId[l.pid]);
-let me = null, myEmail = "", role = null, isOwner = false, isStaff = false, isMember = false, savedOrder = null, myStatus = null;
+let me = null, myEmail = "", isAnon = false, role = null, isOwner = false, isStaff = false, isMember = false, savedOrder = null, myStatus = null;
 let suggestions = [], voteDocs = {}, preorders = [], statuses = {}, inventory = {};
 let filter = "all";
 const STAGES = [["received", "Received"], ["ordered", "Sent to printer"], ["ready", "Ready for pickup"], ["picked", "Picked up"]];
@@ -144,30 +144,35 @@ document.getElementById("googleBtn").hidden = CFG.googleSignIn === false;
 document.getElementById("emailForm").hidden = CFG.emailSignIn === false;
 document.getElementById("authOr").hidden = CFG.googleSignIn === false || CFG.emailSignIn === false;
 document.getElementById("googleBtn").onclick = async () => {
-  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: backTo(), queryParams: { hd: "chapin.edu", prompt: "select_account" } } });
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: backTo(), queryParams: { prompt: "select_account" } } });
   if (error) setStatus("authStatus", "Google sign-in isn't set up yet. Use the email link instead.");
 };
 document.getElementById("emailForm").addEventListener("submit", async e => {
   e.preventDefault();
   const email = document.getElementById("authEmail").value.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setStatus("authStatus", "Enter your full email address.");
-  if (!email.endsWith("@chapin.edu")) setStatus("authStatus", "Checking… only @chapin.edu emails and store staff can sign in.");
-  else setStatus("authStatus", "Sending…");
+  setStatus("authStatus", "Sending…");
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: backTo() } });
-  if (error) setStatus("authStatus", /database error|chapin/i.test(error.message) ? "Only @chapin.edu emails can use the Chapin Store." : /rate/i.test(error.message) ? "Too many sign-in emails right now. Wait a few minutes and try again." : "Couldn't send the link. Try again in a moment.");
+  if (error) setStatus("authStatus", /database error|staff/i.test(error.message) ? "That email isn't on the store's staff list." : /rate/i.test(error.message) ? "Too many sign-in emails right now. Wait a few minutes and try again." : "Couldn't send the link. Try again in a moment.");
   else setStatus("authStatus", `Check ${email} for a sign-in link. You can close this.`);
 });
-document.getElementById("navAuth").onclick = async () => {
-  if (me) { await sb.auth.signOut(); return; }
+const staffSignedIn = () => !!me && !isAnon;
+document.getElementById("staffAuth").onclick = async () => {
+  if (staffSignedIn()) { await sb.auth.signOut(); return; }
   openAuth();
 };
-document.querySelectorAll("[data-signin]").forEach(b => b.addEventListener("click", () => openAuth()));
+/* Buyers never sign in: the first time they save, post or vote, the browser gets an invisible anonymous session. */
+async function ensureSession(statusId) {
+  if (me) return true;
+  if (!sb) { setStatus(statusId, "The store isn't connected to its database yet."); return false; }
+  const { data, error } = await sb.auth.signInAnonymously();
+  if (error || !data || !data.session) { setStatus(statusId, "Saving isn't switched on yet. Let the store know."); return false; }
+  await onSession(data.session);
+  return true;
+}
 function renderAuthUi() {
-  document.getElementById("navAuth").textContent = me ? "Sign out" : "Sign in";
-  document.getElementById("navAuth").title = me ? "Signed in as " + myEmail : "";
-  document.getElementById("whoami").textContent = me ? `Signed in as ${myEmail}${role ? " (" + role + ")" : ""}` : "";
-  document.getElementById("orderSignin").hidden = !!me || !sb;
-  document.getElementById("suggSignin").hidden = !!me || !sb;
+  document.getElementById("staffAuth").textContent = staffSignedIn() ? "Sign out" : "Staff sign-in";
+  document.getElementById("whoami").textContent = staffSignedIn() ? `Signed in as ${myEmail}${role ? " (" + role + ")" : ""}.` : "";
   document.getElementById("notConnected").hidden = !!sb;
 }
 
@@ -334,8 +339,7 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
   if (!name) { document.getElementById("buyerName").focus(); return setStatus("orderStatus", "Add your name so the store knows whose order this is."); }
   if (!document.getElementById("buyerGrade").value) { document.getElementById("buyerGrade").focus(); return setStatus("orderStatus", "Pick your class."); }
   if (!document.getElementById("agreePay").checked) { document.getElementById("agreePay").focus(); return setStatus("orderStatus", "Check the box to agree to pay at pickup before saving your preorder."); }
-  if (!me) return openAuth("Sign in with your Chapin email to save your preorder.");
-  if (!isMember) return setStatus("orderStatus", "Only @chapin.edu accounts can order.");
+  if (!(await ensureSession("orderStatus"))) return;
   const now = Date.now();
   const body = { name, grade: document.getElementById("buyerGrade").value, note: document.getElementById("buyerNote").value.trim(),
     items: lines.map(l => ({ pid: l.pid, name: byId[l.pid].name, color: l.color, size: l.size, qty: l.qty, price: byId[l.pid].price })),
@@ -368,7 +372,7 @@ function voteCounts() {
 function renderSugg() {
   const el = document.getElementById("suggList");
   if (!suggestions.length) {
-    el.innerHTML = me ? `<div class="empty"><b>No ideas yet</b>Post the first one. Everyone at Chapin can vote on it.</div>` : `<div class="empty"><b>Sign in to see ideas</b>Ideas and votes are for the Chapin community. Sign in with your Chapin email.</div>`;
+    el.innerHTML = `<div class="empty"><b>No ideas yet</b>Post the first one. Everyone who opens the store can vote on it.</div>`;
     return;
   }
   const c = voteCounts(), mine = new Set((me && voteDocs[me]) || []);
@@ -385,7 +389,7 @@ document.getElementById("suggForm").addEventListener("submit", async e => {
   e.preventDefault();
   const ta = document.getElementById("suggText"), text = ta.value.trim();
   if (text.length < 3) { ta.focus(); return setStatus("suggStatus", "Write a few words about your idea first."); }
-  if (!me) return openAuth("Sign in with your Chapin email to post an idea.");
+  if (!(await ensureSession("suggStatus"))) return;
   try {
     await must(sb.from("suggestions").insert({ text, kind: document.getElementById("suggKind").value }));
     refresh();
@@ -397,7 +401,7 @@ document.getElementById("suggList").addEventListener("click", async e => {
   const del = e.target.closest("[data-del]");
   if (del) { try { await must(sb.from("suggestions").delete().eq("id", del.dataset.del)); refresh(); } catch (err) { setStatus("suggStatus", writeErr(err)); } return; }
   const b = e.target.closest("[data-v]"); if (!b) return;
-  if (!me) return openAuth("Sign in with your Chapin email to vote.");
+  if (!(await ensureSession("suggStatus"))) return;
   if (voteBusy) return; voteBusy = true;
   const had = (voteDocs[me] || []).includes(b.dataset.v);
   try {
@@ -743,7 +747,7 @@ async function loadPublic() {
   if (isOwner) fillSettingsForm();
 }
 async function loadIdeas() {
-  if (!isMember) { suggestions = []; voteDocs = {}; renderSugg(); return; }
+  if (!sb) return;
   const [s, v] = await Promise.all([sb.from("suggestions").select("*").order("created_at", { ascending: false }).limit(300), sb.from("votes").select("*")]);
   if (!s.error) suggestions = (s.data || []).map(x => ({ id: x.id, text: x.text, kind: x.kind, by: x.author, createdAt: ms(x.created_at) }));
   if (!v.error) { voteDocs = {}; (v.data || []).forEach(x => { (voteDocs[x.user_id] = voteDocs[x.user_id] || []).push(x.suggestion_id); }); }
@@ -785,13 +789,13 @@ function refresh() {
 
 async function onSession(session) {
   const u = session && session.user;
-  me = u ? u.id : null; myEmail = u ? String(u.email || "").toLowerCase() : "";
+  me = u ? u.id : null; myEmail = u ? String(u.email || "").toLowerCase() : ""; isAnon = !!(u && u.is_anonymous);
   role = null;
-  if (me) { const r = await sb.from("staff").select("role").eq("email", myEmail).maybeSingle(); role = (r.data && r.data.role) || null; }
-  isOwner = role === "owner"; isStaff = !!role; isMember = !!me && (myEmail.endsWith("@chapin.edu") || isStaff);
-  if (me && !isMember) {
+  if (me && !isAnon) { const r = await sb.from("staff").select("role").eq("email", myEmail).maybeSingle(); role = (r.data && r.data.role) || null; }
+  isOwner = role === "owner"; isStaff = !!role; isMember = !!me;
+  if (me && !isAnon && !isStaff) {
     await sb.auth.signOut();
-    openAuth("Only @chapin.edu emails can use the Chapin Store. You've been signed out.");
+    openAuth("Only Chapin Store staff can sign in. Shoppers don't need to sign in at all.");
     return;
   }
   renderAuthUi();
@@ -811,7 +815,7 @@ async function onSession(session) {
 /* ---------- boot ---------- */
 rebuildProducts(); renderFilters(); renderGrid(); renderCart(); renderSugg(); renderDropPrev(); renderAuthUi();
 if (sb) {
-  loadPublic();
+  loadPublic(); loadIdeas();
   let lastUser;
   sb.auth.onAuthStateChange((event, session) => {
     const id = session && session.user ? session.user.id : null;

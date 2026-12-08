@@ -22,26 +22,27 @@ language sql stable as $$ select public.staff_role() is not null $$;
 create or replace function public.is_owner() returns boolean
 language sql stable as $$ select coalesce(public.staff_role() = 'owner', false) $$;
 
--- Members: signed in with an @chapin.edu email, or on the staff list.
+-- Members: anyone with a session. Buyers get an invisible "anonymous" session from the site,
+-- so they never have to sign in. Only staff sign in for real.
 create or replace function public.is_member() returns boolean
-language sql stable as $$
-  select auth.uid() is not null and (public.my_email() like '%@chapin.edu' or public.is_staff())
-$$;
+language sql stable as $$ select auth.uid() is not null $$;
 
--- 2) Block sign-ups from any email that isn't @chapin.edu (staff emails are allowed too).
-create or replace function public.only_chapin_signups() returns trigger
+-- 2) Real (email or Google) accounts are only for staff. Buyers use anonymous sessions.
+drop trigger if exists only_chapin_signups on auth.users;
+drop function if exists public.only_chapin_signups();
+create or replace function public.only_staff_signups() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if lower(coalesce(new.email, '')) like '%@chapin.edu'
-     or exists (select 1 from public.staff where email = lower(new.email)) then
+  if coalesce(new.is_anonymous, false)
+     or exists (select 1 from public.staff where email = lower(coalesce(new.email, ''))) then
     return new;
   end if;
-  raise exception 'Only @chapin.edu emails can use the Chapin Store';
+  raise exception 'Only Chapin Store staff can sign in';
 end $$;
 
-drop trigger if exists only_chapin_signups on auth.users;
-create trigger only_chapin_signups before insert on auth.users
-  for each row execute function public.only_chapin_signups();
+drop trigger if exists only_staff_signups on auth.users;
+create trigger only_staff_signups before insert on auth.users
+  for each row execute function public.only_staff_signups();
 
 -- 3) Tables
 create table if not exists public.settings (
@@ -163,11 +164,11 @@ create policy status_write on public.order_status for all using (public.is_staff
 -- inventory: staff only
 create policy inventory_all on public.inventory for all using (public.is_staff()) with check (public.is_staff());
 
--- ideas and votes: Chapin members can see them; you post and vote as yourself
-create policy sugg_read on public.suggestions for select using (public.is_member());
+-- ideas and votes: anyone can see them; you post and vote as yourself
+create policy sugg_read on public.suggestions for select using (true);
 create policy sugg_insert on public.suggestions for insert with check (public.is_member() and author = auth.uid());
 create policy sugg_delete on public.suggestions for delete using (author = auth.uid() or public.is_staff());
-create policy votes_read on public.votes for select using (public.is_member());
+create policy votes_read on public.votes for select using (true);
 create policy votes_insert on public.votes for insert with check (public.is_member() and user_id = auth.uid());
 create policy votes_delete on public.votes for delete using (user_id = auth.uid());
 
@@ -180,7 +181,7 @@ do $$ declare t text; begin
 end $$;
 
 -- 6) YOUR STAFF LIST. Replace these with real emails (lowercase), then run the file.
--- One 'owner' (you) and up to as many 'manager' rows as you like.
+-- One 'owner' (you) and as many 'manager' rows as you like. Only these emails can sign in.
 insert into public.staff (email, role) values
   ('you@chapin.edu', 'owner')
   -- , ('manager1@chapin.edu', 'manager')
