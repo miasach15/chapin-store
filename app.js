@@ -163,7 +163,7 @@ function renderAuthUi() {
 /* ---------- ticker ---------- */
 function renderTicker() {
   const t = settings.open === false ? "Preorders are closed  ✦  " + (settings.pickup ? "Pickup: " + settings.pickup + "  ✦  " : "Pay at pickup  ✦  ") : "Preorders are open now  ✦  Pay at pickup  ✦  ";
-  document.getElementById("tickerText").textContent = t.repeat(6);
+  document.getElementById("tickerText").textContent = t.repeat(40);
 }
 renderTicker();
 /* ---------- shop grid ---------- */

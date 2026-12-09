@@ -65,7 +65,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; text-wrap: bala
 
 /* announcement + header */
 .announce { background: var(--green); color: var(--on-dark); overflow: hidden; white-space: nowrap; font-size: 11px; letter-spacing: .06em; padding-block: 5px; }
-.announce div { display: inline-block; animation: tick 50s linear infinite; }
+.announce div { display: inline-block; animation: tick 320s linear infinite; }
 @keyframes tick { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .announce div { animation: none; } }
 header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--paper); }
@@ -89,6 +89,12 @@ button.pill { font: inherit; cursor: pointer; }
   .center-pill { gap: 10px; justify-self: start; }
   .center-pill .nl span { display: none; }
 }
+/* header: nav pill and preorder pill share one height and one circle size */
+.center-pill, .pill.cart { height: 56px; box-sizing: border-box; padding-block: 0; }
+.center-pill { padding-inline: 10px; }
+.pill.cart { padding: 0 10px 0 22px; gap: 12px; }
+.center-pill .nl svg, .pill.cart .count { width: 34px; min-width: 34px; height: 34px; box-sizing: border-box; padding: 8px; }
+.pill.cart .count { padding: 0; }
 
 /* hero */
 .mast { background: var(--green); color: var(--hero-ink); }
